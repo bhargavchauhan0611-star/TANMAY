@@ -1,4 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import LogoLoop from './components/LogoLoop';
 import {
   ArrowUpRight,
   Camera,
@@ -10,9 +13,12 @@ import {
   X,
 } from 'lucide-react';
 import {
+  ABOUT_PHOTO,
+  BRAND_LOGOS,
+  BTS_VIDEOS,
   COLLABORATION_TYPES,
   CONTACT_INFO,
-  INTERESTS,
+  HERO_PHOTOS,
   PORTFOLIO_ITEMS,
   SELECTED_PROJECTS,
   SERVICES,
@@ -38,11 +44,92 @@ const PORTFOLIO_CATEGORIES: PortfolioCategory[] = [
   'Personal Branding & Creative Work',
 ];
 
+function PolaroidImage({
+  src,
+  alt,
+  label,
+}: {
+  src: string;
+  alt: string;
+  label: string;
+}) {
+  const [imgError, setImgError] = useState(false);
+
+  if (imgError) {
+    return (
+      <div className="polaroid-placeholder">
+        <Camera size={20} strokeWidth={1.6} />
+        <span style={{ fontSize: '0.72rem', fontWeight: 700, marginTop: 6 }}>
+          {label}
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className="polaroid-photo"
+      onError={() => setImgError(true)}
+    />
+  );
+}
+
 export function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<PortfolioCategory>('All');
   const [lightboxItem, setLightboxItem] = useState<PortfolioMediaItem | null>(null);
+  const [showWelcomePopup, setShowWelcomePopup] = useState(true);
   const [formSubmitted, setFormSubmitted] = useState(false);
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray<HTMLElement>('.reveal-section').forEach((sec) => {
+        gsap.fromTo(
+          sec,
+          { opacity: 0, y: 36 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.75,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: sec,
+              start: 'top 85%',
+              once: true,
+            },
+          }
+        );
+      });
+
+      gsap.to('.polaroid-stage', {
+        yPercent: -6,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.editorial-hero',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        },
+      });
+
+      gsap.to('.experience-full-img', {
+        yPercent: -5,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#experience',
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+        },
+      });
+    });
+
+    return () => ctx.revert();
+  }, []);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -62,7 +149,7 @@ export function App() {
   const handleFormSubmit = (e: FormEvent) => {
     e.preventDefault();
     const subject = encodeURIComponent(
-      `Collaboration Enquiry: ${formData.collaborationType} — ${formData.name}`
+      `Collaboration Enquiry: ${formData.collaborationType} (${formData.name})`
     );
     const body = encodeURIComponent(
       `Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\nCompany / Brand: ${formData.company || 'N/A'}\nType of Collaboration: ${formData.collaborationType}\nEstimated Budget: ${formData.budget || 'Not specified'}\n\nProject Description:\n${formData.description}`
@@ -77,8 +164,7 @@ export function App() {
       <header className="site-header">
         <div className="container header-inner">
           <a href="#home" className="brand-mark">
-            <span className="brand-dot" aria-hidden="true" />
-            <span>Tanmay Thakkar</span>
+            <span>TANMAY.THAKKAR</span>
           </a>
 
           <nav className="desktop-nav" aria-label="Main navigation">
@@ -117,100 +203,143 @@ export function App() {
                 {link.label}
               </a>
             ))}
+            <a
+              href="#contact"
+              className="btn btn-primary"
+              style={{ marginTop: 8, width: 'fit-content' }}
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Have a Story to Tell?
+            </a>
           </nav>
         )}
       </header>
 
       <main>
-        {/* SECTION 1 — HOME / HERO */}
-        <section id="home" className="hero-section">
-          <div className="container hero-grid">
-            <div>
-              <p className="hero-identity">
-                Personal Branding Strategist | Model | Actor | Content Creator
-              </p>
-              <h1 className="hero-headline">A little strategy. A lot of creativity.</h1>
-              <p className="hero-intro">
-                Hey, I&apos;m Tanmay Thakkar — a marketing-minded creative exploring the
-                intersection of personal branding, content creation, modelling and
-                storytelling.
-              </p>
-              <p className="hero-intro">
-                With 2.5+ years of experience across brand marketing, content production
-                and on-camera campaigns, I enjoy turning ideas into meaningful brand
-                experiences.
-              </p>
-              <p className="hero-intro">
-                Currently working as a Growth &amp; Marketing Strategist at JunoHub
-                Creative Collective, managing its Creative Collective vertical, while
-                building my own journey across personal branding and creative projects.
-              </p>
-
-              <div className="hero-ctas">
-                <a href="#contact" className="btn btn-primary">
-                  Have a Story to Tell?
-                  <ArrowUpRight size={17} />
-                </a>
-                <a href="#portfolio" className="btn btn-secondary">
-                  Explore My Work
-                </a>
+        {/* SECTION 1 — EDITORIAL 6-PHOTO POLAROID HERO */}
+        <section id="home" className="editorial-hero">
+          <div className="container">
+            <div className="editorial-hero-top">
+              <div>
+                <p className="hero-identity" style={{ marginBottom: 6 }}>
+                  Personal Branding Strategist | Model | Actor | Content Creator
+                </p>
+                <h1 className="hero-headline" style={{ marginBottom: 0 }}>
+                  A little strategy. A lot of creativity.
+                </h1>
               </div>
 
-              <div className="hero-meta-row">
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <MapPin size={16} />
-                  {CONTACT_INFO.location}
-                </span>
-                <div className="social-links-row">
-                  <a
-                    href={CONTACT_INFO.instagram}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="social-link"
-                  >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
-                    Instagram
-                  </a>
-                  <a
-                    href={CONTACT_INFO.whatsappUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="social-link"
-                  >
-                    <MessageCircle size={16} />
-                    WhatsApp
-                  </a>
-                  <a href={`mailto:${CONTACT_INFO.email}`} className="social-link">
-                    <Mail size={16} />
-                    Email
-                  </a>
-                </div>
+              <div className="hero-note-card">
+                Notes from a creative
+                <br />
+                to brands &amp; storytellers.
               </div>
             </div>
 
-            <div className="media-frame hero-portrait-frame">
-              <div className="media-placeholder">
-                <Camera size={32} strokeWidth={1.6} />
-                <div className="media-placeholder-title">Hero Portrait / Campaign Photo</div>
-                <div className="media-placeholder-sub">
-                  Ready for Tanmay&apos;s primary headshot or editorial portrait
+            {/* 6-Photo Polaroid Collage (1 Main + 5 Pinned) */}
+            <div className="polaroid-stage" aria-label="Tanmay Thakkar photo collage">
+              <div className="polaroid-script-top">Behind the lens.</div>
+
+              <div className="polaroid-main">
+                <div className="polaroid-img-wrap">
+                  <PolaroidImage
+                    src={HERO_PHOTOS.main.src}
+                    alt={HERO_PHOTOS.main.alt}
+                    label={HERO_PHOTOS.main.label}
+                  />
                 </div>
+                <div className="polaroid-script-bottom">In front of the world.</div>
+              </div>
+
+              {HERO_PHOTOS.pinned.map((photo, index) => (
+                <div key={photo.src} className={`polaroid-pin pin-${index + 1}`}>
+                  <span className="pushpin" aria-hidden="true" />
+                  <div className="polaroid-img-wrap">
+                    <PolaroidImage
+                      src={photo.src}
+                      alt={photo.alt}
+                      label={photo.label}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Bottom Intro & CTAs */}
+            <div className="editorial-hero-bottom">
+              <div>
+                <div className="hero-ctas" style={{ marginTop: 0 }}>
+                  <a href="#contact" className="btn btn-primary">
+                    Have a Story to Tell?
+                    <ArrowUpRight size={17} />
+                  </a>
+                  <a href="#portfolio" className="btn btn-secondary">
+                    Explore My Work
+                  </a>
+                </div>
+                <div className="hero-meta-row" style={{ marginTop: 22, paddingTop: 18 }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <MapPin size={16} />
+                    {CONTACT_INFO.location}
+                  </span>
+                  <div className="social-links-row">
+                    <a
+                      href={CONTACT_INFO.instagram}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="social-link"
+                    >
+                      Instagram
+                    </a>
+                    <a
+                      href={CONTACT_INFO.whatsappUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="social-link"
+                    >
+                      WhatsApp
+                    </a>
+                    <a href={`mailto:${CONTACT_INFO.email}`} className="social-link">
+                      Email
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <div className="hero-typewriter-box">
+                Hey, I&apos;m Tanmay Thakkar. With 2.5+ years across brand marketing,
+                content production, and on-camera campaigns, I turn ideas into
+                meaningful brand experiences. Currently Growth &amp; Marketing Strategist
+                at JunoHub Creative Collective.
               </div>
             </div>
           </div>
         </section>
 
+        {/* BRAND LOGO LOOP */}
+        <div style={{ padding: '36px 0', backgroundColor: '#FFFFFF' }}>
+          <div className="logo-loop-label">Brands &amp; Collaborations</div>
+          <LogoLoop
+            logos={BRAND_LOGOS.map((logo) => ({ src: logo.src, alt: logo.name }))}
+            speed={90}
+            direction="left"
+            logoHeight={72}
+            gap={52}
+            pauseOnHover
+            scaleOnHover
+            ariaLabel="Brands and collaborations"
+          />
+        </div>
+
         {/* SECTION 2 — ABOUT ME */}
         <section id="about" className="section section-beige">
           <div className="container about-grid">
             <div className="media-frame about-photo-frame">
-              <div className="media-placeholder">
-                <Camera size={30} strokeWidth={1.6} />
-                <div className="media-placeholder-title">About Portrait</div>
-                <div className="media-placeholder-sub">
-                  Candid or studio portrait photograph
-                </div>
-              </div>
+              <img
+                src={ABOUT_PHOTO}
+                alt="Tanmay Thakkar portrait"
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
             </div>
 
             <div className="about-copy">
@@ -219,19 +348,15 @@ export function App() {
                 Behind the camera, in front of it, and everywhere in between.
               </h2>
               <p>
-                I&apos;m someone who enjoys creativity, communication, marketing and
-                meeting new people.
-              </p>
-              <p>
-                My journey has allowed me to explore different sides of the industry —
+                My journey has allowed me to explore different sides of the industry,
                 from working with brands and appearing in promotional campaigns to
                 understanding how businesses communicate their value.
               </p>
               <p>
-                I enjoy being on camera, creating ideas, exploring new experiences and
-                connecting people with opportunities.
+                I enjoy being on camera, creating ideas, and connecting people with
+                opportunities. Today, I&apos;m bringing those experiences together to
+                build something of my own.
               </p>
-              <p>Today, I&apos;m bringing those experiences together to build something of my own.</p>
 
               <div className="details-grid">
                 <div>
@@ -253,15 +378,8 @@ export function App() {
                 <div style={{ gridColumn: '1 / -1' }}>
                   <div className="detail-item-label">Current Role</div>
                   <div className="detail-item-value">
-                    Growth &amp; Marketing Strategist — Managing Creative Collective at
+                    Growth &amp; Marketing Strategist, Managing Creative Collective at
                     JunoHub
-                  </div>
-                </div>
-                <div style={{ gridColumn: '1 / -1' }}>
-                  <div className="detail-item-label">Interests</div>
-                  <div className="detail-item-value">
-                    Fitness, travelling, public speaking, creativity and exploring new
-                    experiences
                   </div>
                 </div>
               </div>
@@ -279,9 +397,6 @@ export function App() {
           <div className="container">
             <span className="eyebrow">What I Do</span>
             <h2 className="section-title">Strategy, presence, and storytelling.</h2>
-            <p className="section-subtitle">
-              Three focused areas where marketing thinking meets on-camera execution.
-            </p>
 
             <div className="services-grid">
               {SERVICES.map((service) => (
@@ -299,32 +414,47 @@ export function App() {
         </section>
 
         {/* SECTION 4 — EXPERIENCE */}
-        <section id="experience" className="section section-lavender-tint">
+        <section id="experience" className="section experience-section">
           <div className="container">
             <span className="eyebrow">Experience</span>
             <h2 className="section-title">Roles &amp; brand collaborations.</h2>
 
-            <div className="experience-layout">
-              <div className="current-role-card">
-                <span className="role-badge">Current Position</span>
-                <h3>JunoHub Creative Collective</h3>
-                <div className="current-role-sub">
-                  Growth &amp; Marketing Strategist — Managing Creative Collective
+            <div className="experience-grid">
+              <div className="experience-left-col">
+                <img
+                  src="/Photos/experience-bg.jpg"
+                  alt="Tanmay Thakkar at JunoHub"
+                  className="experience-full-img"
+                />
+                <div className="current-role-card" style={{ padding: '24px 28px' }}>
+                  <span className="role-badge">Current Position</span>
+                  <h3>JunoHub Creative Collective</h3>
+                  <div className="current-role-sub">
+                    Growth &amp; Marketing Strategist
+                  </div>
+                  <p>
+                    Managing the Creative Collective vertical, connecting creative talent
+                    with brands and driving growth initiatives.
+                  </p>
                 </div>
-                <p>
-                  Working across growth and marketing strategy while managing the Creative
-                  Collective vertical at JunoHub. Focus areas include developing a curated
-                  creative ecosystem, connecting creative talent with opportunities,
-                  building collaborations, supporting community development and driving
-                  growth initiatives.
-                </p>
               </div>
 
-              <div>
-                <h3 className="projects-list-header">Selected Professional Projects</h3>
+              <div className="stamp-card" style={{ maxWidth: '100%' }}>
+                <div className="stamp-top">
+                  <div className="stamp-title">
+                    ROLES &amp;
+                    <br />
+                    BRANDS
+                  </div>
+                  <div className="stamp-badge">
+                    <span>SELECTED</span>
+                    <span>PROJECTS</span>
+                  </div>
+                </div>
+
                 <div className="projects-table">
                   {SELECTED_PROJECTS.map((project) => (
-                    <div key={project.brand} className="project-row">
+                    <div key={project.brand} className="project-row" style={{ padding: '12px 0' }}>
                       <div className="project-brand">{project.brand}</div>
                       <div className="project-work">{project.work}</div>
                     </div>
@@ -338,12 +468,8 @@ export function App() {
         {/* SECTION 5 — PORTFOLIO / SELECTED WORK */}
         <section id="portfolio" className="section">
           <div className="container">
-            <span className="eyebrow">Portfolio / Selected Work</span>
-            <h2 className="section-title">Campaigns, shoots &amp; on-camera work.</h2>
-            <p className="section-subtitle">
-              A curated look across modelling, commercial brand campaigns, UGC reels, and
-              personal branding projects.
-            </p>
+            <span className="eyebrow">Portfolio &amp; Brand Campaigns</span>
+            <h2 className="section-title">Campaigns, shoots &amp; on-camera work that hit different.</h2>
 
             <div className="filter-bar" role="tablist" aria-label="Portfolio categories">
               {PORTFOLIO_CATEGORIES.map((category) => (
@@ -388,21 +514,25 @@ export function App() {
                         </>
                       )}
                     </span>
-                    {item.src ? (
-                      item.mediaType === 'video' ? (
-                        <video src={item.src} muted playsInline preload="metadata" />
-                      ) : (
-                        <img src={item.src} alt={item.title} loading="lazy" />
-                      )
+                    {item.mediaType === 'video' ? (
+                      <video
+                        muted
+                        loop
+                        playsInline
+                        autoPlay
+                        preload="metadata"
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      >
+                        <source src={item.src.replace(/\.(mp4|MP4)$/, '.webm')} type="video/webm" />
+                        <source src={item.src} type="video/mp4" />
+                      </video>
                     ) : (
-                      <div className="media-placeholder">
-                        {item.mediaType === 'video' ? (
-                          <Film size={26} strokeWidth={1.6} />
-                        ) : (
-                          <Camera size={26} strokeWidth={1.6} />
-                        )}
-                        <div className="media-placeholder-title">{item.placeholderLabel}</div>
-                      </div>
+                      <img
+                        src={item.src}
+                        alt={item.title}
+                        loading="lazy"
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
                     )}
                   </div>
                   <div className="portfolio-card-body">
@@ -416,49 +546,39 @@ export function App() {
           </div>
         </section>
 
-        {/* SECTION 6 — PERSONALITY / BEYOND WORK */}
-        <section id="beyond-work" className="section section-beige">
+        {/* BTS SECTION */}
+        <section id="bts" className="section section-lavender-tint reveal-section">
           <div className="container">
-            <span className="eyebrow eyebrow-pill">Beyond Work</span>
-            <h2 className="section-title">More than just work.</h2>
-            <p className="section-subtitle">
-              Outside of campaigns and strategy, these are the spaces and experiences that
-              keep ideas fresh.
-            </p>
+            <span className="eyebrow eyebrow-pill">Behind The Scenes</span>
+            <h2 className="section-title">Unfiltered BTS from set &amp; studio.</h2>
 
-            <div className="beyond-grid">
-              <div className="interests-list">
-                {INTERESTS.map((interest) => (
-                  <div key={interest} className="interest-pill">
-                    <span className="interest-dot" aria-hidden="true" />
-                    <span>{interest}</span>
+            <div className="bts-grid">
+              {BTS_VIDEOS.map((bts) => (
+                <article key={bts.id} className="bts-card">
+                  <video
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="bts-video"
+                  >
+                    <source src={bts.src.replace(/\.(mp4|MP4)$/, '.webm')} type="video/webm" />
+                    <source src={bts.src} type="video/mp4" />
+                  </video>
+                  <div className="bts-card-body">
+                    <h3 className="portfolio-card-title">{bts.title}</h3>
+                    <p className="portfolio-card-desc">{bts.description}</p>
                   </div>
-                ))}
-              </div>
-
-              <div className="candid-collage">
-                <div className="media-frame candid-frame">
-                  <div className="media-placeholder">
-                    <Camera size={24} strokeWidth={1.6} />
-                    <div className="media-placeholder-title">Lifestyle Photo 1</div>
-                  </div>
-                </div>
-                <div className="media-frame candid-frame">
-                  <div className="media-placeholder">
-                    <Camera size={24} strokeWidth={1.6} />
-                    <div className="media-placeholder-title">Lifestyle Photo 2</div>
-                  </div>
-                </div>
-              </div>
+                </article>
+              ))}
             </div>
           </div>
         </section>
 
         {/* SECTION 7 — EDUCATION & QUALIFICATIONS */}
-        <section id="education" className="section">
+        <section id="education" className="section education-section reveal-section">
           <div className="container">
-            <span className="eyebrow">Education &amp; Qualifications</span>
-            <h2 className="section-title">Academic foundation.</h2>
+            <span className="eyebrow">Education &amp; Credentials</span>
+            <h2 className="section-title">Where the marketing mindset started.</h2>
 
             <div className="education-card">
               <h3 className="education-degree">
@@ -477,11 +597,10 @@ export function App() {
         {/* SECTION 8 — CONTACT / WORK WITH ME */}
         <section id="contact" className="section section-lavender-tint">
           <div className="container">
-            <span className="eyebrow eyebrow-pill">Contact / Work With Me</span>
+            <span className="eyebrow eyebrow-pill">Contact</span>
             <h2 className="section-title">Have a Story to Tell?</h2>
             <p className="section-subtitle">
-              Let&apos;s create something worth remembering. Reach out directly or share
-              your project details below.
+              Let&apos;s create something worth remembering.
             </p>
 
             <div className="contact-grid">
@@ -504,7 +623,21 @@ export function App() {
                     className="contact-info-card"
                   >
                     <div className="contact-icon-box">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                        <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                      </svg>
                     </div>
                     <div>
                       <div className="contact-label">Instagram</div>
@@ -638,7 +771,7 @@ export function App() {
                         id="budget"
                         type="text"
                         className="form-input"
-                        placeholder="e.g. ₹15,000 - ₹30,000"
+                        placeholder="Optional"
                         value={formData.budget}
                         onChange={(e) =>
                           setFormData({ ...formData, budget: e.target.value })
@@ -684,50 +817,121 @@ export function App() {
       {/* Footer */}
       <footer className="site-footer">
         <div className="container">
-          <div className="footer-inner">
+          <div className="footer-top-grid">
             <div>
-              <div className="footer-brand">Tanmay Thakkar</div>
-              <div className="footer-tagline">
-                Personal Branding Strategist | Model | Actor | Content Creator
+              <div className="footer-eyebrow">© TANMAY THAKKAR {new Date().getFullYear()}</div>
+              <p className="footer-copy">
+                Available for brand campaigns, modelling &amp; creative strategy.
+                <br />
+                Vadodara, Gujarat, India.
+              </p>
+            </div>
+
+            <div>
+              <div className="footer-eyebrow">LET&apos;S COLLABORATE</div>
+              <p className="footer-copy">Drop your email to start a conversation.</p>
+              <form
+                className="footer-email-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  window.location.href = `mailto:${CONTACT_INFO.email}`;
+                }}
+              >
+                <input
+                  type="email"
+                  required
+                  placeholder="Email"
+                  aria-label="Your email"
+                  className="footer-email-input"
+                />
+                <button type="submit" className="footer-email-btn" aria-label="Send email">
+                  →
+                </button>
+              </form>
+            </div>
+
+            <div>
+              <div className="footer-eyebrow">SAY HELLO</div>
+              <div className="footer-links-col">
+                <a href="#contact" className="footer-link">
+                  Contact
+                </a>
+                <a href="#portfolio" className="footer-link">
+                  Portfolio
+                </a>
+                <a
+                  href={CONTACT_INFO.instagram}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="footer-link"
+                >
+                  Instagram
+                </a>
+                <a
+                  href={CONTACT_INFO.whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="footer-link"
+                >
+                  WhatsApp
+                </a>
               </div>
             </div>
-            <div className="footer-links">
-              <a href="#about" className="footer-link">
-                About
-              </a>
-              <a href="#what-i-do" className="footer-link">
-                What I Do
-              </a>
-              <a href="#experience" className="footer-link">
-                Experience
-              </a>
-              <a href="#portfolio" className="footer-link">
-                Portfolio
-              </a>
-              <a
-                href={CONTACT_INFO.instagram}
-                target="_blank"
-                rel="noreferrer"
-                className="footer-link"
-              >
-                Instagram
-              </a>
+          </div>
+        </div>
+        <div className="footer-wordmark" aria-hidden="true">
+          TANMAY.THAKKAR
+        </div>
+      </footer>
+
+      {/* Landing Welcome Popup */}
+      {showWelcomePopup && (
+        <div
+          className="welcome-modal-backdrop"
+          onClick={() => setShowWelcomePopup(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Welcome to Tanmay Thakkar's portfolio"
+        >
+          <div className="welcome-modal-card" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="welcome-modal-close"
+              aria-label="Close popup"
+              onClick={() => setShowWelcomePopup(false)}
+            >
+              <X size={18} />
+            </button>
+            <span className="eyebrow eyebrow-pill" style={{ marginBottom: 6 }}>
+              Tanmay Thakkar
+            </span>
+            <h2 className="welcome-modal-title">Have a Story to Tell?</h2>
+            <p className="welcome-modal-text">
+              Looking for a brand face, UGC creator, or personal branding strategist?
+              Let&apos;s build something memorable together.
+            </p>
+            <div className="welcome-modal-actions">
               <a
                 href={CONTACT_INFO.whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="footer-link"
+                className="btn btn-primary"
+                onClick={() => setShowWelcomePopup(false)}
               >
-                WhatsApp
+                <MessageCircle size={17} />
+                Book a Quick Chat
               </a>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setShowWelcomePopup(false)}
+              >
+                Explore Portfolio
+              </button>
             </div>
           </div>
-          <div className="footer-bottom">
-            <span>© {new Date().getFullYear()} Tanmay Thakkar. All rights reserved.</span>
-            <span>Vadodara, Gujarat, India</span>
-          </div>
         </div>
-      </footer>
+      )}
 
       {/* Lightbox Modal */}
       {lightboxItem && (
@@ -747,31 +951,23 @@ export function App() {
             >
               <X size={20} />
             </button>
-            <div className="lightbox-media">
-              {lightboxItem.src ? (
-                lightboxItem.mediaType === 'video' ? (
-                  <video src={lightboxItem.src} controls autoPlay style={{ width: '100%', height: '100%' }} />
-                ) : (
-                  <img
-                    src={lightboxItem.src}
-                    alt={lightboxItem.title}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
-                )
+            <div className="lightbox-media" style={{ backgroundColor: '#17243A' }}>
+              {lightboxItem.mediaType === 'video' ? (
+                <video
+                  controls
+                  autoPlay
+                  playsInline
+                  style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                >
+                  <source src={lightboxItem.src.replace(/\.(mp4|MP4)$/, '.webm')} type="video/webm" />
+                  <source src={lightboxItem.src} type="video/mp4" />
+                </video>
               ) : (
-                <div className="media-placeholder">
-                  {lightboxItem.mediaType === 'video' ? (
-                    <Film size={36} strokeWidth={1.6} />
-                  ) : (
-                    <Camera size={36} strokeWidth={1.6} />
-                  )}
-                  <div className="media-placeholder-title">
-                    {lightboxItem.placeholderLabel}
-                  </div>
-                  <div className="media-placeholder-sub">
-                    Media slot ready — add asset path in src/data/portfolioData.ts
-                  </div>
-                </div>
+                <img
+                  src={lightboxItem.src}
+                  alt={lightboxItem.title}
+                  style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                />
               )}
             </div>
             <div className="lightbox-body">

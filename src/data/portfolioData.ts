@@ -15,7 +15,6 @@ export interface ServiceItem {
 export interface ProjectItem {
   brand: string;
   work: string;
-  category: Exclude<PortfolioCategory, 'All'>;
 }
 
 export interface PortfolioMediaItem {
@@ -24,10 +23,12 @@ export interface PortfolioMediaItem {
   category: Exclude<PortfolioCategory, 'All'>;
   description: string;
   mediaType: 'image' | 'video';
-  /** Replace with actual image/video path in /public/media/ once provided */
-  src?: string;
-  aspect?: 'portrait' | 'landscape' | 'square';
-  placeholderLabel: string;
+  src: string;
+}
+
+export interface BrandLogoItem {
+  name: string;
+  src: string;
 }
 
 export const CONTACT_INFO = {
@@ -40,138 +41,127 @@ export const CONTACT_INFO = {
     'https://wa.me/917573800295?text=Hi%20Tanmay%21%20I%20came%20across%20your%20website%20and%20would%20like%20to%20discuss%20a%20potential%20collaboration.',
 };
 
+export const HERO_PHOTOS = {
+  main: {
+    src: '/Photos/IMG-20260606-WA0237.jpg.jpeg',
+    alt: 'Tanmay Thakkar main portrait',
+    label: 'Main Portrait',
+  },
+  pinned: [
+    { src: '/Photos/IMG_20251224_222754.jpg.jpeg', alt: 'Tanmay Thakkar shoot 1', label: 'Photo 1' },
+    { src: '/Photos/IMG-20260221-WA0025.jpg.jpeg', alt: 'Tanmay Thakkar shoot 2', label: 'Photo 2' },
+    { src: '/Photos/motion_photo_5266929078872642692.jpg.jpeg', alt: 'Tanmay Thakkar shoot 3', label: 'Photo 3' },
+    { src: '/Photos/IMG-20260607-WA0312.jpg.jpeg', alt: 'Tanmay Thakkar shoot 4', label: 'Photo 4' },
+    { src: '/Photos/IMG-20260924-WA0014.jpg.jpeg', alt: 'Tanmay Thakkar shoot 5', label: 'Photo 5' },
+  ],
+};
+
+export const ABOUT_PHOTO = '/Photos/IMG-20260607-WA0312.jpg.jpeg';
+export const BEYOND_PHOTOS = [
+  '/Photos/IMG_20251224_222754.jpg.jpeg',
+  '/Photos/motion_photo_5266929078872642692.jpg.jpeg',
+];
+
+export const BRAND_LOGOS: BrandLogoItem[] = [
+  { name: 'THE POCCA', src: '/LOGOS/thepocca.jpg' },
+  { name: 'Brand 1', src: '/LOGOS/WhatsApp Image 2026-12-08 at 4.45.59 PM.jpeg' },
+  { name: 'Brand 2', src: '/LOGOS/WhatsApp Image 2026-12-08 at 4.47.23 PM.jpeg' },
+  { name: 'Brand 3', src: '/LOGOS/WhatsApp Image 2026-12-08 at 4.48.26 PM.jpeg' },
+  { name: 'Brand 4', src: '/LOGOS/WhatsApp Image 2026-12-08 at 4.50.01 PM.jpeg' },
+  { name: 'Brand 5', src: '/LOGOS/WhatsApp Image 2026-12-08 at 4.52.12 PM.jpeg' },
+  { name: 'Brand 6', src: '/LOGOS/WhatsApp Image 2026-12-08 at 4.52.45 PM.jpeg' },
+  { name: 'Brand 7', src: '/LOGOS/WhatsApp Image 2026-12-08 at 4.54.13 PM.jpeg' },
+  { name: 'Brand 8', src: '/LOGOS/WhatsApp Image 2026-12-08 at 4.54.53 PM.jpeg' },
+  { name: 'Brand 9', src: '/LOGOS/WhatsApp Image 2026-12-08 at 4.57.10 PM.jpeg' },
+  { name: 'Brand 10', src: '/LOGOS/WhatsApp Image 2026-12-08 at 5.05.54 PM.jpeg' },
+];
+
 export const SERVICES: ServiceItem[] = [
   {
     number: '01',
     title: 'Personal Branding & Content Strategy',
     description:
-      'Helping individuals and businesses build a distinct identity through positioning, creative strategy, content production and execution.',
+      'Building distinct identities through positioning, creative strategy, and content execution.',
   },
   {
     number: '02',
     title: 'Modelling, UGC & Brand Campaigns',
     description:
-      'Bringing brands to life through modelling, on-camera content, UGC-style videos, advertisements and promotional campaigns.',
+      'Bringing brands to life through modelling, UGC videos, advertisements, and promotional shoots.',
   },
   {
     number: '03',
-    title: 'Acting, Hosting & Creative Collaborations',
+    title: 'Acting, Hosting & Collaborations',
     description:
-      'Exploring storytelling through commercial acting, event hosting, anchoring, interviews and creative projects.',
+      'Commercial acting, event hosting, anchoring, and creative storytelling.',
     note: 'Hosting & anchoring available as a secondary capability.',
   },
 ];
 
 export const SELECTED_PROJECTS: ProjectItem[] = [
+  { brand: 'THE POCCA', work: 'Fashion & lifestyle brand campaign' },
+  { brand: 'Diya Designs, Vadodara', work: 'Ethnic wear modelling and brand shoot' },
+  { brand: 'RCA Audio', work: 'Music, audio and studio promotional content' },
+  { brand: 'Career Craft Consultants (CCC)', work: 'Foreign education promotional videos' },
+  { brand: 'Global Clients, Vadodara', work: 'Visa and foreign education promotional shoots' },
+  { brand: 'Easy Cater', work: 'Commercial advertisement for a food delivery app' },
+];
+
+export const BTS_VIDEOS = [
   {
-    brand: 'Diya Designs, Vadodara',
-    work: 'Ethnic wear modelling and brand shoot',
-    category: 'Modelling & Fashion',
+    id: 'bts-1',
+    title: 'On Set & Camera Prep',
+    description: 'Raw moments between takes, lighting checks, and creative direction.',
+    src: '/Videos/BTS.mp4',
   },
   {
-    brand: 'Silver Oak Estate',
-    work: 'Real estate promotional shoot',
-    category: 'Commercial & Brand Campaigns',
-  },
-  {
-    brand: 'RCA Audio',
-    work: 'Music, audio and experiential studio promotional content',
-    category: 'Commercial & Brand Campaigns',
-  },
-  {
-    brand: 'Career Craft Consultants (CCC)',
-    work: 'Foreign education promotional videos',
-    category: 'On-Camera & UGC',
-  },
-  {
-    brand: 'Global Clients, Vadodara',
-    work: 'Visa and foreign education promotional shoots',
-    category: 'Commercial & Brand Campaigns',
-  },
-  {
-    brand: 'Persang Karaoke',
-    work: 'Commercial advertisement for karaoke products',
-    category: 'Commercial & Brand Campaigns',
-  },
-  {
-    brand: 'Easy Cater',
-    work: 'Commercial advertisement for a food delivery app',
-    category: 'On-Camera & UGC',
+    id: 'bts-2',
+    title: 'Shoot Day Energy',
+    description: 'Behind the lens with the crew during brand campaign production.',
+    src: '/Videos/BTS2.mp4',
   },
 ];
 
 export const PORTFOLIO_ITEMS: PortfolioMediaItem[] = [
   {
     id: 'diya-designs',
-    title: 'Diya Designs — Ethnic Wear Campaign',
+    title: 'Diya Designs Campaign',
     category: 'Modelling & Fashion',
-    description: 'Ethnic wear modelling and editorial brand shoot in Vadodara.',
-    mediaType: 'image',
-    aspect: 'portrait',
-    placeholderLabel: 'Ethnic Wear Shoot Photo',
-  },
-  {
-    id: 'silver-oak',
-    title: 'Silver Oak Estate',
-    category: 'Commercial & Brand Campaigns',
-    description: 'Real estate promotional shoot and campaign representation.',
+    description: 'Ethnic wear modelling and editorial brand film in Vadodara.',
     mediaType: 'video',
-    aspect: 'landscape',
-    placeholderLabel: 'Real Estate Campaign Video',
-  },
-  {
-    id: 'persang-karaoke',
-    title: 'Persang Karaoke Commercial',
-    category: 'Commercial & Brand Campaigns',
-    description: 'Commercial advertisement for karaoke products.',
-    mediaType: 'video',
-    aspect: 'landscape',
-    placeholderLabel: 'Product Advertisement Clip',
+    src: '/Videos/dIYA dESIGNS.mp4',
   },
   {
     id: 'easy-cater',
-    title: 'Easy Cater — App Commercial',
+    title: 'Easy Cater Commercial',
     category: 'On-Camera & UGC',
     description: 'Commercial advertisement for a food delivery app.',
     mediaType: 'video',
-    aspect: 'portrait',
-    placeholderLabel: 'UGC / Commercial Reel',
+    src: '/Videos/Easy Cater.mp4',
   },
   {
-    id: 'ccc-edu',
-    title: 'Career Craft Consultants (CCC)',
-    category: 'On-Camera & UGC',
-    description: 'Foreign education promotional videos and talking-head storytelling.',
-    mediaType: 'video',
-    aspect: 'portrait',
-    placeholderLabel: 'On-Camera Promotional Video',
-  },
-  {
-    id: 'rca-audio',
-    title: 'RCA Audio — Studio Experience',
+    id: 'junohub-collective',
+    title: 'JunoHub Creative Collective',
     category: 'Personal Branding & Creative Work',
-    description: 'Music, audio and experiential studio promotional content.',
-    mediaType: 'image',
-    aspect: 'square',
-    placeholderLabel: 'Studio & Creative BTS Photo',
+    description: 'Growth, marketing strategy, and creative collective storytelling.',
+    mediaType: 'video',
+    src: '/Videos/JunoHub.mp4',
   },
   {
-    id: 'global-clients',
-    title: 'Global Clients, Vadodara',
+    id: 'acao-campaign',
+    title: 'ACAO Brand Campaign',
     category: 'Commercial & Brand Campaigns',
-    description: 'Visa and foreign education promotional shoots.',
-    mediaType: 'image',
-    aspect: 'portrait',
-    placeholderLabel: 'Campaign Portrait',
+    description: 'Commercial campaign production and on-camera representation.',
+    mediaType: 'video',
+    src: '/Videos/ACAO.MP4',
   },
   {
-    id: 'editorial-fashion',
-    title: 'Editorial & Lifestyle Series',
+    id: 'the-pocca',
+    title: 'THE POCCA Campaign',
     category: 'Modelling & Fashion',
-    description: 'Commercial modelling, lifestyle photography and formal portraits.',
-    mediaType: 'image',
-    aspect: 'portrait',
-    placeholderLabel: 'Lifestyle / Formal Portrait',
+    description: 'Fashion and lifestyle brand film — Designed for real life.',
+    mediaType: 'video',
+    src: '/Videos/THE pocca.mp4',
   },
 ];
 
@@ -187,9 +177,9 @@ export const COLLABORATION_TYPES = [
 
 export const INTERESTS = [
   'Fitness and gym',
-  'Travelling and discovering new places',
-  'Public speaking and communication',
-  'Meeting people and networking',
-  'Creativity and experimenting with ideas',
-  'Exploring events, trends and experiences',
+  'Travelling and new places',
+  'Public speaking',
+  'Networking',
+  'Creative experiments',
+  'Events and trends',
 ];
